@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="تطبيق ولائي (Walai) من منصة نيزاد - نظام الولاء والمكافآت الرقمي الذكي للعملاء والمتاجر." />
+  <title id="page-title">ولائي | نظام الولاء والمكافآت الذكي — منصة نيزاد</title>
+
+  <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            ar: ['Cairo', 'sans-serif'],
+            en: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#050B0E',
+            surface: '#0B161C',
+          },
+          animation: {
+            'float-card': 'floatCard 6s ease-in-out infinite',
+            'pulse-soft': 'pulseSoft 4.5s ease-in-out infinite',
+          },
+          keyframes: {
+            floatCard: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            pulseSoft: {
+              '0%, 100%': { opacity: '0.5' },
+              '50%': { opacity: '0.85' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle radial dot background matching NEIZAD ecosystem */
+    .bg-grid-pattern {
+      background-size: 34px 34px;
+      background-image: radial-gradient(circle, rgba(16, 185, 129, 0.14) 1px, transparent 1px);
+    }
+    .dark .bg-grid-pattern {
+      background-image: radial-gradient(circle, rgba(52, 211, 153, 0.11) 1px, transparent 1px);
+    }
+    /* Flip directional arrows cleanly in RTL */
+    [dir="rtl"] .rtl-flip {
+      transform: scaleX(-1);
+    }
+  </style>
+</head>
+
+<body class="font-ar bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 antialiased selection:bg-emerald-500 selection:text-white overflow-x-hidden transition-colors duration-300">
+
+  <!-- Ambient Background Glows -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute inset-0 bg-grid-pattern opacity-80"></div>
+    <div class="absolute -top-28 start-1/4 w-80 h-80 md:w-[30rem] md:h-[30rem] bg-emerald-500/20 dark:bg-emerald-500/15 rounded-full blur-3xl animate-pulse-soft"></div>
+    <div class="absolute top-1/3 -end-20 w-72 h-72 md:w-[28rem] md:h-[28rem] bg-teal-400/15 dark:bg-teal-500/15 rounded-full blur-3xl animate-pulse-soft"></div>
+    <div class="absolute bottom-0 start-1/3 w-72 h-72 md:w-[24rem] md:h-[24rem] bg-amber-400/10 dark:bg-amber-400/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Toast Notification (Never uses alert()) -->
+  <div id="toast-container" class="fixed bottom-6 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xl border border-slate-700 dark:border-slate-200 text-sm font-bold">
+      <svg class="w-5 h-5 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">تم بنجاح</span>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-obsidian/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3">
+
+        <!-- Walai Brand Logo -->
+        <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-amber-500 p-[2px] shadow-lg shadow-emerald-600/25 group-hover:scale-105 transition-transform">
+            <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center">
+              <!-- Walai Star Card Emblem -->
+              <svg class="w-6 h-6 text-white" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="6" y="12" width="36" height="24" rx="6" stroke="url(#walaiGrad)" stroke-width="3" fill="white" fill-opacity="0.08"/>
+                <path d="M24 19L26 23.2L30.6 23.8L27.3 27L28.1 31.5L24 29.3L19.9 31.5L20.7 27L17.4 23.8L22 23.2L24 19Z" fill="#FDE047"/>
+                <defs>
+                  <linearGradient id="walaiGrad" x1="6" y1="12" x2="42" y2="36" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#34D399"/>
+                    <stop offset="1" stop-color="#FBBF24"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span data-i18n="brandName" class="text-xl font-black tracking-tight bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-500 dark:from-emerald-300 dark:via-teal-200 dark:to-amber-300 bg-clip-text text-transparent">
+                ولائي
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20">
+                NEIZAD
+              </span>
+            </div>
+            <span data-i18n="brandSub" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 -mt-0.5">
+              نظام الولاء والمكافآت الذكي
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <a href="#how-it-works" data-i18n="navHow" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">
+            كيف يعمل؟
+          </a>
+          <a href="#audience" data-i18n="navBenefits" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">
+            للعملاء والمتاجر
+          </a>
+          <a href="#download" data-i18n="navDownload" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">
+            تحميل التطبيق
+          </a>
+          <a href="https://neizad.com" class="px-4 py-2 rounded-xl text-sm font-semibold text-indigo-600 dark:text-cyan-300 hover:bg-indigo-50 dark:hover:bg-slate-800/70 transition-colors flex items-center gap-1.5">
+            <span data-i18n="navNeizad">منصة نيزاد</span>
+            <svg class="w-3.5 h-3.5 rtl-flip" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </nav>
+
+        <!-- Controls: Language, Theme, Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <button
+            id="lang-toggle"
+            type="button"
+            aria-label="Switch Language"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800/90 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700/80 transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15.3 15.3 0 014 9 15.3 15.3 0 01-4 9 15.3 15.3 0 01-4-9 15.3 15.3 0 014-9z" />
+            </svg>
+            <span id="lang-label">English</span>
+          </button>
+
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle Theme"
+            class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700/80 transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-13.66l-.71.71M4.05 19.95l-.71.71M21 12h-1M4 12H3m16.95 7.95l-.71-.71M4.05 4.05l-.71-.71M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Open Menu"
+            class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown -->
+      <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
+        <a href="#how-it-works" data-i18n="navHow" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">كيف يعمل؟</a>
+        <a href="#audience" data-i18n="navBenefits" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">للعملاء والمتاجر</a>
+        <a href="#download" data-i18n="navDownload" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">تحميل التطبيق</a>
+        <a href="https://neizad.com" data-i18n="navNeizad" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-bold text-indigo-600 dark:text-cyan-300 hover:bg-slate-100 dark:hover:bg-slate-800">منصة نيزاد</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ==================== HERO SECTION + INTERACTIVE LOYALTY CARD ==================== -->
+    <section class="relative pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+          <!-- Left/Start Column: Copy & CTAs -->
+          <div class="lg:col-span-7 text-center lg:text-start">
+            <a href="https://neizad.com" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-400/20 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-bold mb-6 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              <span data-i18n="heroBadge">أحد تطبيقات منصة نيزاد • بطاقتك الرقمية الموحدة</span>
+            </a>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.2] text-slate-900 dark:text-white mb-6">
+              <span data-i18n="heroTitle1">كل زيارة لمتجرك المفضل..</span>
+              <span class="bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 dark:from-emerald-400 dark:via-teal-300 dark:to-amber-300 bg-clip-text text-transparent block mt-1" data-i18n="heroTitle2">
+                تتحول إلى مكافآت فورية
+              </span>
+            </h1>
+
+            <p data-i18n="heroSubtitle" class="max-w-2xl mx-auto lg:mx-0 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+              تطبيق ولائي يغنيك عن البطاقات الورقية؛ اجمع نقاطك وأختامك الرقمية من متاجرك ومقاهيك المفضلة في مكان واحد، واستبدلها بخصومات وهدايا حقيقية بضغطة زر.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-8">
+              <a href="#download" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl font-bold text-base text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-500 shadow-xl shadow-emerald-600/25 hover:-translate-y-0.5 transition-all">
+                <span data-i18n="heroCtaDownload">احصل على تطبيق ولائي</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+              </a>
+              <a href="#audience" id="merchant-jump-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl font-bold text-base text-slate-800 dark:text-slate-100 bg-white dark:bg-surface hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-sm transition-all">
+                <span data-i18n="heroCtaMerchant">لأصحاب المتاجر والشركات</span>
+              </a>
+            </div>
+
+            <!-- Mini Trust Indicators -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span data-i18n="trust1">مسح سريع برمز QR</span>
+              </span>
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span data-i18n="trust2">استبدال فوري للنقاط</span>
+              </span>
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span data-i18n="trust3">مجاني تماماً للعملاء</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Right/End Column: Interactive Digital Loyalty Card Simulator -->
+          <div class="lg:col-span-5">
+            <div class="relative max-w-md mx-auto animate-float-card">
+              <!-- Outer Neon Halo -->
+              <div class="absolute -inset-1 rounded-[2rem] bg-gradient-to-tr from-emerald-500 via-teal-400 to-amber-400 opacity-35 blur-xl"></div>
+
+              <!-- Card Container -->
+              <div class="relative rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-950 text-white border border-emerald-400/30 shadow-2xl overflow-hidden">
+                <!-- Decorative Gloss Arc -->
+                <div class="absolute -top-24 -end-20 w-56 h-56 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none"></div>
+
+                <!-- Card Top Bar -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center shadow-md">
+                      <svg class="w-6 h-6 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <div data-i18n="cardTitle" class="font-extrabold text-base leading-tight">بطاقة ولائي الذهبية</div>
+                      <div class="text-[11px] text-emerald-300 font-mono" dir="ltr">WALAI • VIP MEMBER</div>
+                    </div>
+                  </div>
+                  <span data-i18n="cardDemoBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-amber-300 border border-amber-300/30">
+                    معاينة تفاعلية
+                  </span>
+                </div>
+
+                <!-- Points Counter & Progress Bar -->
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 mb-5 relative z-10">
+                  <div class="flex items-end justify-between mb-2">
+                    <div>
+                      <div data-i18n="cardBalanceLabel" class="text-xs text-slate-300">رصيد نقاطك التجريبي</div>
+                      <div class="text-3xl font-black text-white mt-0.5">
+                        <span id="demo-points">350</span>
+                        <span data-i18n="cardPtsUnit" class="text-sm font-bold text-emerald-300">نقطة</span>
+                      </div>
+                    </div>
+                    <div class="text-end">
+                      <div data-i18n="cardTargetLabel" class="text-[11px] text-slate-400">المكافأة القادمة</div>
+                      <div class="text-xs font-extrabold text-amber-300">500 <span data-i18n="cardPtsUnit">نقطة</span></div>
+                    </div>
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mt-3">
+                    <div id="demo-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 transition-all duration-500" style="width: 70%;"></div>
+                  </div>
+
+                  <!-- 5 Digital Stamps Row -->
+                  <div id="stamps-row" class="grid grid-cols-5 gap-2 mt-4">
+                    <!-- Rendered dynamically via JS -->
+                  </div>
+                </div>
+
+                <!-- Interactive Demo Action Buttons -->
+                <div class="flex items-center gap-2.5 relative z-10">
+                  <button
+                    id="demo-collect-btn"
+                    type="button"
+                    class="flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition-all active:scale-95"
+                  >
+                    <span data-i18n="cardAddBtn">+ جرّب إضافة 50 نقطة</span>
+                  </button>
+                  <button
+                    id="demo-redeem-btn"
+                    type="button"
+                    class="py-3 px-4 rounded-xl font-bold text-xs sm:text-sm bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-300/30 transition-all active:scale-95"
+                  >
+                    <span data-i18n="cardRedeemBtn">استبدال</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW IT WORKS (3 SIMPLE STEPS) ==================== -->
+    <section id="how-it-works" class="py-14 sm:py-20 border-t border-slate-200/70 dark:border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+          <span data-i18n="howEyebrow" class="inline-block px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 mb-4">
+            بكل بساطة وسرعة
+          </span>
+          <h2 data-i18n="howHeading" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mb-4">
+            كيف يعمل تطبيق ولائي؟
+          </h2>
+          <p data-i18n="howSub" class="text-base text-slate-600 dark:text-slate-400">
+            ثلاث خطوات سريعة تفصلك عن الاستفادة من نظام مكافآت ذكي في كل عملية شراء.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Step 1 -->
+          <div class="relative p-7 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:border-emerald-400/60 transition-all">
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-13 h-13 p-3 rounded-2xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                </svg>
+              </div>
+              <span class="text-4xl font-black text-slate-200 dark:text-slate-800">01</span>
+            </div>
+            <h3 data-i18n="step1Title" class="text-xl font-extrabold text-slate-900 dark:text-white mb-2">امسح رمز الـ QR</h3>
+            <p data-i18n="step1Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              عند إتمام الشراء من أي متجر مشارك في شبكة ولائي، أظهر رمز QR الخاص بك أو امسح رمز المتجر خلال ثوانٍ.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="relative p-7 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:border-teal-400/60 transition-all">
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-13 h-13 p-3 rounded-2xl bg-teal-100 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="text-4xl font-black text-slate-200 dark:text-slate-800">02</span>
+            </div>
+            <h3 data-i18n="step2Title" class="text-xl font-extrabold text-slate-900 dark:text-white mb-2">اجمع النقاط فوراً</h3>
+            <p data-i18n="step2Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              تُضاف نقاطك أو أختامك الرقمية مباشرة إلى محفظتك في التطبيق مع إشعار فوري وسجل كامل لجميع حركاتك.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="relative p-7 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:border-amber-400/60 transition-all">
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-13 h-13 p-3 rounded-2xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                </svg>
+              </div>
+              <span class="text-4xl font-black text-slate-200 dark:text-slate-800">03</span>
+            </div>
+            <h3 data-i18n="step3Title" class="text-xl font-extrabold text-slate-900 dark:text-white mb-2">استمتع بالمكافآت</h3>
+            <p data-i18n="step3Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              استبدل رصيدك بمنتجات مجانية، قسائم خصم، وعروض حصرية مخصصة لأعضاء ولائي المميزين.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DUAL AUDIENCE TABS (SHOPPERS vs MERCHANTS) ==================== -->
+    <section id="audience" class="py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="text-center max-w-3xl mx-auto mb-10">
+          <h2 data-i18n="audienceHeading" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mb-4">
+            مصمم للعملاء وأصحاب المتاجر معاً
+          </h2>
+          <p data-i18n="audienceSub" class="text-base text-slate-600 dark:text-slate-400 mb-7">
+            اختر الفئة للتعرف على المزايا المخصصة لك داخل منظومة ولائي.
+          </p>
+
+          <!-- Interactive Switcher Tabs -->
+          <div class="inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-surface border border-slate-300/60 dark:border-slate-800">
+            <button
+              id="tab-shoppers"
+              type="button"
+              class="px-6 py-3 rounded-xl text-sm font-extrabold transition-all bg-emerald-600 text-white shadow-md"
+              data-i18n="tabShoppers"
+            >
+              للعملاء والمتسوقين
+            </button>
+            <button
+              id="tab-merchants"
+              type="button"
+              class="px-6 py-3 rounded-xl text-sm font-extrabold transition-all text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+              data-i18n="tabMerchants"
+            >
+              للمتاجر والشركات
+            </button>
+          </div>
+        </div>
+
+        <!-- Shoppers Panel -->
+        <div id="panel-shoppers" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            </div>
+            <h3 data-i18n="shop1Title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">كل بطاقاتك في هاتفك</h3>
+            <p data-i18n="shop1Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">لا مزيد من فقدان البطاقات الورقية؛ جميع متاجرك المفضلة ونقاطك محفوظة بأمان داخل حساب واحد.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-2xl bg-teal-100 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </div>
+            <h3 data-i18n="shop2Title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">عروض وتنبيهات حصرية</h3>
+            <p data-i18n="shop2Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">احصل على إشعارات فورية بالعروض الخاصة ومضاعفة النقاط والهدايا الموسمية قبل الجميع.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 data-i18n="shop3Title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">شفافية كاملة في الرصيد</h3>
+            <p data-i18n="shop3Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">تابع رصيدك وتفاصيل كل عملية اكتساب أو استبدال بوضوح تام وفي أي وقت.</p>
+          </div>
+        </div>
+
+        <!-- Merchants Panel (Hidden by default) -->
+        <div id="panel-merchants" class="hidden grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </div>
+            <h3 data-i18n="merch1Title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">مضاعفة عودة العملاء</h3>
+            <p data-i18n="merch1Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">حوّل الزوار العابرين إلى عملاء دائمين عبر برامج نقاط ومكافآت مخصصة تناسب طبيعة نشاطك التجاري.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-2xl bg-teal-100 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <h3 data-i18n="merch2Title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">لوحة تحكم وإحصائيات ذكية</h3>
+            <p data-i18n="merch2Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">راقب نشاط عملائك، وأكثر المكافآت طلباً، وأوقات الذروة في متجرك بسهولة من لوحة تحكم متكاملة.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-surface border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h3 data-i18n="merch3Title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">حماية وإدارة فروع سهلة</h3>
+            <p data-i18n="merch3Desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">منح النقاط يتم عبر مسح مشفّر وآمن مع إمكانية إضافة موظفين وفروع متعددة تحت حساب متجر واحد.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== DOWNLOAD & CALL TO ACTION ==================== -->
+    <section id="download" class="py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl p-8 sm:p-12 bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 text-white border border-emerald-500/25 shadow-2xl relative overflow-hidden text-center">
+          <div class="absolute -top-24 start-1/2 -translate-x-1/2 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 max-w-3xl mx-auto">
+            <span data-i18n="dlBadge" class="inline-block px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-emerald-300 border border-white/10 mb-4">
+              ابدأ رحلتك مع ولائي الآن
+            </span>
+            <h2 data-i18n="dlHeading" class="text-3xl sm:text-4xl font-black mb-4">
+              جاهز لتحويل ولائك إلى مكافآت حقيقية؟
+            </h2>
+            <p data-i18n="dlDesc" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+              انضم إلى تطبيق ولائي على هاتفك الذكي أو تواصل معنا لتسجيل متجرك ضمن شبكة شركاء ولائي في منصة نيزاد.
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button
+                id="btn-google-play"
+                type="button"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl bg-white text-slate-950 hover:bg-emerald-50 font-extrabold text-sm sm:text-base shadow-xl transition-all active:scale-95"
+              >
+                <svg class="w-6 h-6 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 20.5v-17c0-.83.67-1.5 1.5-1.5.31 0 .61.1.86.28l13.79 8.5c.71.44.93 1.37.49 2.08-.12.2-.29.37-.49.49l-13.79 8.5c-.71.44-1.64.22-2.08-.49-.18-.25-.28-.55-.28-.86z"/>
+                </svg>
+                <span data-i18n="btnGooglePlay">تحميل للأندرويد (Google Play)</span>
+              </button>
+
+              <button
+                id="btn-merchant-join"
+                type="button"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 font-bold text-sm sm:text-base transition-all active:scale-95"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <span data-i18n="btnMerchantJoin">سجّل متجرك في ولائي</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="pt-10 pb-10 border-t border-slate-200 dark:border-slate-800/90 bg-white/75 dark:bg-obsidian/90 backdrop-blur">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-200 dark:border-slate-800">
+
+          <!-- Brand + Back to NEIZAD -->
+          <div class="text-center md:text-start">
+            <div class="flex items-center justify-center md:justify-start gap-2.5 mb-2">
+              <span data-i18n="brandName" class="text-xl font-black text-emerald-600 dark:text-emerald-400">ولائي</span>
+              <span class="text-slate-400">•</span>
+              <a href="https://neizad.com" class="text-sm font-extrabold text-indigo-600 dark:text-cyan-400 hover:underline">NEIZAD.COM</a>
+            </div>
+            <p data-i18n="footerTag" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              أحد منتجات منصة نيزاد الرسمية للتطبيقات والحلول الرقمية.
+            </p>
+          </div>
+
+          <!-- Ecosystem Links & Copy Support Email -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <a href="https://neizad.com" data-i18n="footerHub" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+              العودة لمنصة نيزاد
+            </a>
+            <a href="https://clashofboxes.com" target="_blank" rel="noopener noreferrer" data-i18n="footerClash" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+              صراع الصناديق
+            </a>
+            <button
+              id="copy-email-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 transition-all active:scale-95"
+            >
+              <span dir="ltr">support@neizad.com</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <p data-i18n="copyright">© 2026 تطبيق ولائي (Walai) — منصة نيزاد (NEIZAD). جميع الحقوق محفوظة.</p>
+          <p class="font-mono" dir="ltr">walai.neizad.com</p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== INTERACTIVE SCRIPT ==================== -->
+  <script>
+    /**
+     * Central Configuration for Walai
+     * Update googlePlayUrl once published on Google Play Store.
+     */
+    const WALAI_CONFIG = {
+      apiServerUrl: 'https://walai-server.onrender.com',
+      neizadHubUrl: 'https://neizad.com',
+      googlePlayUrl: '', // Paste your Google Play URL here when live
+      supportEmail: 'support@neizad.com'
+    };
+
+    /**
+     * Bilingual Translations (Arabic & English)
+     */
+    const TRANSLATIONS = {
+      ar: {
+        pageTitle: 'ولائي | نظام الولاء والمكافآت الذكي — منصة نيزاد',
+        langSwitchLabel: 'English',
+        brandName: 'ولائي',
+        brandSub: 'نظام الولاء والمكافآت الذكي',
+        navHow: 'كيف يعمل؟',
+        navBenefits: 'للعملاء والمتاجر',
+        navDownload: 'تحميل التطبيق',
+        navNeizad: 'منصة نيزاد',
+
+        heroBadge: 'أحد تطبيقات منصة نيزاد • بطاقتك الرقمية الموحدة',
+        heroTitle1: 'كل زيارة لمتجرك المفضل..',
+        heroTitle2: 'تتحول إلى مكافآت فورية',
+        heroSubtitle: 'تطبيق ولائي يغنيك عن البطاقات الورقية؛ اجمع نقاطك وأختامك الرقمية من متاجرك ومقاهيك المفضلة في مكان واحد، واستبدلها بخصومات وهدايا حقيقية بضغطة زر.',
+        heroCtaDownload: 'احصل على تطبيق ولائي',
+        heroCtaMerchant: 'لأصحاب المتاجر والشركات',
+        trust1: 'مسح سريع برمز QR',
+        trust2: 'استبدال فوري للنقاط',
+        trust3: 'مجاني تماماً للعملاء',
+
+        cardTitle: 'بطاقة ولائي الذهبية',
+        cardDemoBadge: 'معاينة تفاعلية',
+        cardBalanceLabel: 'رصيد نقاطك التجريبي',
+        cardTargetLabel: 'المكافأة القادمة',
+        cardPtsUnit: 'نقطة',
+        cardAddBtn: '+ جرّب إضافة 50 نقطة',
+        cardRedeemBtn: 'استبدال',
+
+        howEyebrow: 'بكل بساطة وسرعة',
+        howHeading: 'كيف يعمل تطبيق ولائي؟',
+        howSub: 'ثلاث خطوات سريعة تفصلك عن الاستفادة من نظام مكافآت ذكي في كل عملية شراء.',
+        step1Title: 'امسح رمز الـ QR',
+        step1Desc: 'عند إتمام الشراء من أي متجر مشارك في شبكة ولائي، أظهر رمز QR الخاص بك أو امسح رمز المتجر خلال ثوانٍ.',
+        step2Title: 'اجمع النقاط فوراً',
+        step2Desc: 'تُضاف نقاطك أو أختامك الرقمية مباشرة إلى محفظتك في التطبيق مع إشعار فوري وسجل كامل لجميع حركاتك.',
+        step3Title: 'استمتع بالمكافآت',
+        step3Desc: 'استبدل رصيدك بمنتجات مجانية، قسائم خصم، وعروض حصرية مخصصة لأعضاء ولائي المميزين.',
+
+        audienceHeading: 'مصمم للعملاء وأصحاب المتاجر معاً',
+        audienceSub: 'اختر الفئة للتعرف على المزايا المخصصة لك داخل منظومة ولائي.',
+        tabShoppers: 'للعملاء والمتسوقين',
+        tabMerchants: 'للمتاجر والشركات',
+
+        shop1Title: 'كل بطاقاتك في هاتفك',
+        shop1Desc: 'لا مزيد من فقدان البطاقات الورقية؛ جميع متاجرك المفضلة ونقاطك محفوظة بأمان داخل حساب واحد.',
+        shop2Title: 'عروض وتنبيهات حصرية',
+        shop2Desc: 'احصل على إشعارات فورية بالعروض الخاصة ومضاعفة النقاط والهدايا الموسمية قبل الجميع.',
+        shop3Title: 'شفافية كاملة في الرصيد',
+        shop3Desc: 'تابع رصيدك وتفاصيل كل عملية اكتساب أو استبدال بوضوح تام وفي أي وقت.',
+
+        merch1Title: 'مضاعفة عودة العملاء',
+        merch1Desc: 'حوّل الزوار العابرين إلى عملاء دائمين عبر برامج نقاط ومكافآت مخصصة تناسب طبيعة نشاطك التجاري.',
+        merch2Title: 'لوحة تحكم وإحصائيات ذكية',
+        merch2Desc: 'راقب نشاط عملائك، وأكثر المكافآت طلباً، وأوقات الذروة في متجرك بسهولة من لوحة تحكم متكاملة.',
+        merch3Title: 'حماية وإدارة فروع سهلة',
+        merch3Desc: 'منح النقاط يتم عبر مسح مشفّر وآمن مع إمكانية إضافة موظفين وفروع متعددة تحت حساب متجر واحد.',
+
+        dlBadge: 'ابدأ رحلتك مع ولائي الآن',
+        dlHeading: 'جاهز لتحويل ولائك إلى مكافآت حقيقية؟',
+        dlDesc: 'انضم إلى تطبيق ولائي على هاتفك الذكي أو تواصل معنا لتسجيل متجرك ضمن شبكة شركاء ولائي في منصة نيزاد.',
+        btnGooglePlay: 'تحميل للأندرويد (Google Play)',
+        btnMerchantJoin: 'سجّل متجرك في ولائي',
+
+        footerTag: 'أحد منتجات منصة نيزاد الرسمية للتطبيقات والحلول الرقمية.',
+        footerHub: 'العودة لمنصة نيزاد',
+        footerClash: 'صراع الصناديق',
+        copyright: '© 2026 تطبيق ولائي (Walai) — منصة نيزاد (NEIZAD). جميع الحقوق محفوظة.',
+
+        toastAdded: 'تمت إضافة 50 نقطة تجريبية إلى بطاقتك!',
+        toastRewardReady: 'مبروك! وصلت للهدف — يمكنك الآن الضغط على استبدال.',
+        toastRedeemed: 'تم استبدال مكافأتك بنجاح! استمتع بهديتك.',
+        toastNotEnough: 'تحتاج إلى 500 نقطة على الأقل للاستبدال.',
+        toastComingSoon: 'رابط التحميل على Google Play سيتم تفعيله قريباً!',
+        toastCopied: 'تم نسخ بريد التواصل (support@neizad.com) بنجاح!'
+      },
+      en: {
+        pageTitle: 'Walai | Smart Loyalty & Rewards System — NEIZAD',
+        langSwitchLabel: 'العربية',
+        brandName: 'Walai',
+        brandSub: 'Smart Loyalty & Rewards',
+        navHow: 'How It Works',
+        navBenefits: 'Shoppers & Merchants',
+        navDownload: 'Download App',
+        navNeizad: 'NEIZAD Hub',
+
+        heroBadge: 'A NEIZAD Platform App • Your Unified Digital Card',
+        heroTitle1: 'Every Visit to Your Favorite Store..',
+        heroTitle2: 'Turns Into Instant Rewards',
+        heroSubtitle: 'Walai replaces paper punch cards forever. Collect digital points and stamps across your favorite cafes and stores in one app, and redeem exclusive discounts in seconds.',
+        heroCtaDownload: 'Get Walai App',
+        heroCtaMerchant: 'For Stores & Businesses',
+        trust1: 'Fast QR Code Scan',
+        trust2: 'Instant Redemption',
+        trust3: '100% Free for Customers',
+
+        cardTitle: 'Walai Gold Card',
+        cardDemoBadge: 'Interactive Demo',
+        cardBalanceLabel: 'Demo Points Balance',
+        cardTargetLabel: 'Next Reward Goal',
+        cardPtsUnit: 'pts',
+        cardAddBtn: '+ Try Adding 50 pts',
+        cardRedeemBtn: 'Redeem',
+
+        howEyebrow: 'Fast & Effortless',
+        howHeading: 'How Does Walai Work?',
+        howSub: 'Three quick steps to start earning smart rewards on every purchase.',
+        step1Title: 'Scan the QR Code',
+        step1Desc: 'At checkout in any partner store, show your personal QR code or scan the store code in seconds.',
+        step2Title: 'Earn Points Instantly',
+        step2Desc: 'Your points and digital stamps are credited immediately with live notifications and full history.',
+        step3Title: 'Redeem Rewards',
+        step3Desc: 'Exchange your balance for free items, discount vouchers, and VIP member-only offers.',
+
+        audienceHeading: 'Built for Shoppers & Merchants Alike',
+        audienceSub: 'Choose a tab below to explore tailored benefits within the Walai ecosystem.',
+        tabShoppers: 'For Shoppers',
+        tabMerchants: 'For Merchants',
+
+        shop1Title: 'All Cards in Your Pocket',
+        shop1Desc: 'Never lose another paper loyalty card—every store and point balance stays safely in one account.',
+        shop2Title: 'Exclusive Offers & Alerts',
+        shop2Desc: 'Receive instant updates on double-point days, seasonal gifts, and VIP member promotions.',
+        shop3Title: 'Complete Balance Clarity',
+        shop3Desc: 'Track every earned point and redeemed reward with complete transparency anytime.',
+
+        merch1Title: 'Boost Repeat Visits',
+        merch1Desc: 'Turn first-time visitors into loyal regulars with customizable points and reward tiers.',
+        merch2Title: 'Smart Merchant Dashboard',
+        merch2Desc: 'Monitor customer engagement, top redeemed rewards, and peak store hours from one clear dashboard.',
+        merch3Title: 'Secure Multi-Branch Control',
+        merch3Desc: 'Encrypted QR verification prevents misuse while letting you manage staff and branches effortlessly.',
+
+        dlBadge: 'Start Your Walai Journey',
+        dlHeading: 'Ready to Turn Loyalty Into Real Rewards?',
+        dlDesc: 'Get the Walai app on your smartphone or reach out to register your business as an official Walai partner.',
+        btnGooglePlay: 'Download for Android (Google Play)',
+        btnMerchantJoin: 'Register Your Store',
+
+        footerTag: 'An official application by NEIZAD Digital Platform.',
+        footerHub: 'Back to NEIZAD Hub',
+        footerClash: 'Clash of Boxes',
+        copyright: '© 2026 Walai App — NEIZAD Platform. All rights reserved.',
+
+        toastAdded: '+50 demo points added to your card!',
+        toastRewardReady: 'Goal reached! Tap Redeem to claim your demo reward.',
+        toastRedeemed: 'Reward redeemed successfully! Enjoy your perk.',
+        toastNotEnough: 'Collect at least 500 points to redeem.',
+        toastComingSoon: 'Google Play download link will be activated shortly!',
+        toastCopied: 'Contact email (support@neizad.com) copied!'
+      }
+    };
+
+    // State
+    let currentLang = 'ar';
+    let demoPoints = 350;
+    const TARGET_POINTS = 500;
+    let toastTimer = null;
+
+    /**
+     * Show non-blocking toast notification
+     */
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const text = document.getElementById('toast-message');
+      if (!box || !text) return;
+
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
+
+    /**
+     * Copy text safely using document.execCommand('copy')
+     */
+    function copyText(value) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(TRANSLATIONS[currentLang].toastCopied);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    }
+
+    /**
+     * Update interactive loyalty card UI (points, progress bar, 5 stamps)
+     */
+    function renderDemoCard() {
+      const ptsEl = document.getElementById('demo-points');
+      const barEl = document.getElementById('demo-progress-bar');
+      const stampsEl = document.getElementById('stamps-row');
+      if (!ptsEl || !barEl || !stampsEl) return;
+
+      ptsEl.textContent = demoPoints;
+      const pct = Math.min(100, Math.round((demoPoints / TARGET_POINTS) * 100));
+      barEl.style.width = `${pct}%`;
+
+      // Render 5 visual stamps (each 100 pts = 1 lit stamp)
+      const filledStamps = Math.min(5, Math.floor(demoPoints / 100));
+      stampsEl.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const isFilled = i <= filledStamps;
+        const stamp = document.createElement('div');
+        stamp.className = isFilled
+          ? 'h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 flex items-center justify-center shadow-md transition-all scale-100'
+          : 'h-10 rounded-xl bg-white/5 border border-dashed border-white/20 text-white/30 flex items-center justify-center transition-all';
+        stamp.innerHTML = isFilled
+          ? '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>'
+          : `<span class="text-xs font-bold">${i}</span>`;
+        stampsEl.appendChild(stamp);
+      }
+    }
+
+    /**
+     * Switch audience tab (shoppers vs merchants)
+     */
+    function selectAudienceTab(type) {
+      const tabS = document.getElementById('tab-shoppers');
+      const tabM = document.getElementById('tab-merchants');
+      const panelS = document.getElementById('panel-shoppers');
+      const panelM = document.getElementById('panel-merchants');
+      if (!tabS || !tabM || !panelS || !panelM) return;
+
+      const activeClasses = ['bg-emerald-600', 'text-white', 'shadow-md'];
+      const inactiveClasses = ['text-slate-700', 'dark:text-slate-300'];
+
+      if (type === 'merchants') {
+        tabM.classList.add(...activeClasses);
+        tabM.classList.remove(...inactiveClasses);
+        tabS.classList.remove(...activeClasses);
+        tabS.classList.add(...inactiveClasses);
+        panelS.classList.add('hidden');
+        panelS.classList.remove('grid');
+        panelM.classList.remove('hidden');
+        panelM.classList.add('grid');
+      } else {
+        tabS.classList.add(...activeClasses);
+        tabS.classList.remove(...inactiveClasses);
+        tabM.classList.remove(...activeClasses);
+        tabM.classList.add(...inactiveClasses);
+        panelM.classList.add('hidden');
+        panelM.classList.remove('grid');
+        panelS.classList.remove('hidden');
+        panelS.classList.add('grid');
+      }
+    }
+
+    /**
+     * Apply selected language across DOM
+     */
+    function applyLanguage(lang) {
+      try {
+        currentLang = lang === 'en' ? 'en' : 'ar';
+        const dict = TRANSLATIONS[currentLang];
+        const htmlEl = document.documentElement;
+
+        htmlEl.lang = currentLang;
+        htmlEl.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        document.body.classList.remove('font-ar', 'font-en');
+        document.body.classList.add(currentLang === 'ar' ? 'font-ar' : 'font-en');
+        document.title = dict.pageTitle;
+
+        const langLabel = document.getElementById('lang-label');
+        if (langLabel) langLabel.textContent = dict.langSwitchLabel;
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        try { localStorage.setItem('neizad_lang', currentLang); } catch (_) {}
+      } catch (err) {
+        console.error('Language apply error:', err);
+      }
+    }
+
+    /**
+     * Toggle Dark / Light Mode
+     */
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('neizad_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+    }
+
+    /**
+     * Bootstrap application on DOM ready
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Restore saved theme & language
+      try {
+        if (localStorage.getItem('neizad_theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+        }
+        applyLanguage(localStorage.getItem('neizad_lang') === 'en' ? 'en' : 'ar');
+      } catch (_) {
+        applyLanguage('ar');
+      }
+
+      // Render interactive card
+      renderDemoCard();
+
+      // Interactive card buttons
+      const collectBtn = document.getElementById('demo-collect-btn');
+      const redeemBtn = document.getElementById('demo-redeem-btn');
+
+      if (collectBtn) {
+        collectBtn.addEventListener('click', () => {
+          demoPoints = Math.min(1000, demoPoints + 50);
+          renderDemoCard();
+          if (demoPoints === TARGET_POINTS) {
+            showToast(TRANSLATIONS[currentLang].toastRewardReady);
+          } else {
+            showToast(TRANSLATIONS[currentLang].toastAdded);
+          }
+        });
+      }
+
+      if (redeemBtn) {
+        redeemBtn.addEventListener('click', () => {
+          if (demoPoints >= TARGET_POINTS) {
+            demoPoints -= TARGET_POINTS;
+            renderDemoCard();
+            showToast(TRANSLATIONS[currentLang].toastRedeemed);
+          } else {
+            showToast(TRANSLATIONS[currentLang].toastNotEnough);
+          }
+        });
+      }
+
+      // Tabs
+      document.getElementById('tab-shoppers')?.addEventListener('click', () => selectAudienceTab('shoppers'));
+      document.getElementById('tab-merchants')?.addEventListener('click', () => selectAudienceTab('merchants'));
+      document.getElementById('merchant-jump-btn')?.addEventListener('click', () => selectAudienceTab('merchants'));
+
+      // Download & Merchant Join buttons
+      document.getElementById('btn-google-play')?.addEventListener('click', () => {
+        if (WALAI_CONFIG.googlePlayUrl) {
+          window.open(WALAI_CONFIG.googlePlayUrl, '_blank', 'noopener,noreferrer');
+        } else {
+          showToast(TRANSLATIONS[currentLang].toastComingSoon);
+        }
+      });
+
+      document.getElementById('btn-merchant-join')?.addEventListener('click', () => {
+        copyText(WALAI_CONFIG.supportEmail);
+      });
+
+      // Controls
+      document.getElementById('lang-toggle')?.addEventListener('click', () => {
+        applyLanguage(currentLang === 'ar' ? 'en' : 'ar');
+      });
+      document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+      document.getElementById('copy-email-btn')?.addEventListener('click', () => copyText(WALAI_CONFIG.supportEmail));
+
+      // Mobile menu
+      const mBtn = document.getElementById('mobile-menu-btn');
+      const mMenu = document.getElementById('mobile-menu');
+      if (mBtn && mMenu) {
+        mBtn.addEventListener('click', () => mMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => mMenu.classList.add('hidden'));
+        });
+      }
+    });
+  </script>
+</body>
+</html>
