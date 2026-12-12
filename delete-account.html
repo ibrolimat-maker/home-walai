@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلب حذف الحساب — تطبيق ولائي (Walai)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 py-10 px-4">
+
+  <div class="max-w-2xl mx-auto space-y-6">
+    <!-- الهيدر -->
+    <div class="text-center space-y-2">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black text-2xl shadow-lg shadow-emerald-500/20">
+        و
+      </div>
+      <h1 class="text-2xl font-black text-white">حذف الحساب والبيانات الشخصية — ولائي (Walai)</h1>
+      <p class="text-xs text-slate-400">
+        هذه الصفحة مخصّصة لمستخدمي وتجّار تطبيق ولائي لتقديم طلب حذف الحساب وجميع البيانات المرتبطة به، وفقاً لسياسة الخصوصية ومتطلبات Google Play.
+      </p>
+    </div>
+
+    <!-- معلومات واضحة عما يُحذف وما يُحفظ -->
+    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+      <h2 class="text-base font-black text-emerald-400">أولاً: ماذا يحدث عند تقديم طلب حذف الحساب؟</h2>
+      <ul class="text-xs text-slate-300 space-y-2 leading-relaxed list-disc pr-5">
+        <li><strong>إيقاف فوري للحساب:</strong> يتم إيقاف حسابك وإلغاء أي طلبات معلّقة فوراً، وفي حال كنت تاجراً يُخفى متجرك وتُعطّل حسابات الكاشير التابعة له فوراً.</li>
+        <li><strong>مهلة أمان 3 أيام:</strong> نمنحك مهلة <strong>3 أيام</strong> يمكنك خلالها إلغاء طلب الحذف ببساطة عبر إعادة تسجيل الدخول في التطبيق.</li>
+        <li><strong>المسح النهائي للبيانات الشخصية:</strong> بعد انتهاء المهلة، يتم مسح بياناتك الشخصية نهائياً (الاسم، البريد الإلكتروني، رقم الهاتف، اسم المستخدم، رمز الدخول، وتوكنات الإشعارات).</li>
+        <li><strong>البيانات المحاسبية:</strong> تُحفظ سجلات الفواتير والعمليات المالية السابقة بشكل مجهّل الهوية فقط لأغراض التدقيق المحاسبي والامتثال القانوني.</li>
+        <li><strong>ملاحظة للتجار:</strong> يشترط تسوية أي ذمة مالية مستحقة على المتجر قبل إتمام طلب حذف حساب التاجر.</li>
+      </ul>
+    </section>
+
+    <!-- الطريقة 1: من داخل التطبيق -->
+    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-2">
+      <h2 class="text-base font-black text-white">ثانياً: الحذف المباشر من داخل تطبيق ولائي</h2>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        إذا كان التطبيق ما زال مثبّتاً على هاتفك: افتح التطبيق ← اضغط على أيقونة <strong>«حسابي / إعدادات الحساب»</strong> في الأعلى ← اضغط زر <strong>«حذف الحساب»</strong> وأكّد الطلب.
+      </p>
+    </section>
+
+    <!-- الطريقة 2: تقديم طلب الحذف مباشرة عبر الويب -->
+    <section class="bg-slate-900 border border-rose-900/60 rounded-3xl p-6 space-y-4">
+      <div>
+        <h2 class="text-base font-black text-rose-400">ثالثاً: تقديم طلب حذف الحساب مباشرة من هنا (الويب)</h2>
+        <p class="text-xs text-slate-400 mt-1">
+          إذا قمت بإزالة التطبيق من هاتفك، يمكنك تسجيل الدخول ببيانات حسابك أدناه لإرسال طلب الحذف الفوري والموثّق:
+        </p>
+      </div>
+
+      <div id="status-box" class="hidden p-4 rounded-2xl text-xs font-bold leading-relaxed"></div>
+
+      <form id="delete-form" onsubmit="handleWebDeleteAccount(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-300 mb-1">البريد الإلكتروني أو اسم المستخدم</label>
+          <input id="del-identifier" type="text" required autocomplete="username"
+                 placeholder="example@email.com"
+                 class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm font-bold text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-300 mb-1">كلمة المرور</label>
+          <input id="del-password" type="password" required autocomplete="current-password"
+                 placeholder="أدخل كلمة المرور لتأكيد هويتك"
+                 class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm font-bold text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-300 mb-1">سبب حذف الحساب (اختياري)</label>
+          <textarea id="del-reason" rows="2" maxlength="250"
+                    placeholder="يسعدنا معرفة سبب مغادرتك لتحسين الخدمة..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-xs font-bold text-white"></textarea>
+        </div>
+
+        <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer pt-1">
+          <input id="del-confirm-check" type="checkbox" required class="mt-0.5 w-4 h-4 accent-rose-600 rounded" />
+          <span>أقرّ بأنني أرغب في إيقاف وحذف حسابي في تطبيق ولائي نهائياً خلال 3 أيام، وأعلم بأنني سأفقد رصيد النقاط وعدّادات الولاء الحالية.</span>
+        </label>
+
+        <button id="del-submit-btn" type="submit"
+                class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm transition disabled:opacity-50">
+          تأكيد وإرسال طلب حذف الحساب
+        </button>
+      </form>
+    </section>
+
+    <!-- الدعم الفني لحسابات Google فقط -->
+    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 text-center space-y-2">
+      <p class="text-xs text-slate-300 font-bold">
+        هل أنشأت حسابك عبر <strong>Google</strong> بدون كلمة مرور ولا تستطيع الدخول للتطبيق؟
+      </p>
+      <p class="text-xs text-slate-400">
+        أرسل رسالة من نفس بريدك الإلكتروني المسجّل إلى بريد الدعم الفني مع عبارة <strong>«طلب حذف حساب ولائي»</strong> وسنقوم بمعالجة طلبك فوراً:
+      </p>
+      <div class="pt-1 flex flex-wrap items-center justify-center gap-3 text-xs font-black">
+        <a id="support-email-link" href="mailto:support@neizad.com"
+           class="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25 transition">
+          support@neizad.com
+        </a>
+        <a id="social-fb-link" href="#" target="_blank" rel="noopener"
+           class="hidden px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          فيسبوك
+        </a>
+        <a id="social-ig-link" href="#" target="_blank" rel="noopener"
+           class="hidden px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          إنستغرام
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function showStatus(msg, isError = false) {
+      const box = document.getElementById('status-box');
+      box.className = isError
+        ? 'p-4 rounded-2xl text-xs font-bold leading-relaxed bg-rose-950/80 border border-rose-800 text-rose-200'
+        : 'p-4 rounded-2xl text-xs font-bold leading-relaxed bg-emerald-950/80 border border-emerald-700 text-emerald-200';
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    async function handleWebDeleteAccount(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('del-identifier').value.trim();
+      const password = document.getElementById('del-password').value;
+      const reason = document.getElementById('del-reason').value.trim();
+      const btn = document.getElementById('del-submit-btn');
+
+      if (!identifier || !password) {
+        return showStatus('يرجى إدخال البريد الإلكتروني أو اسم المستخدم وكلمة المرور.', true);
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق وتنفيذ الطلب...';
+
+      try {
+        const loginRes = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const loginData = await loginRes.json();
+        if (!loginRes.ok || !loginData.token) {
+          throw new Error(loginData.error || 'بيانات تسجيل الدخول غير صحيحة.');
+        }
+
+        const delRes = await fetch('/api/auth/account', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${loginData.token}`
+          },
+          body: JSON.stringify({ reason: reason || 'طلب حذف عبر صفحة الويب الرسمية' })
+        });
+        const delData = await delRes.json();
+        if (!delRes.ok) {
+          throw new Error(delData.error || 'تعذر تنفيذ طلب حذف الحساب.');
+        }
+
+        document.getElementById('delete-form').reset();
+        showStatus(
+          delData.message ||
+            'تم استلام طلب حذف حسابك وإيقافه فوراً. سيتم مسح جميع بياناتك الشخصية نهائياً خلال 3 أيام.',
+          false
+        );
+      } catch (err) {
+        showStatus(err.message || 'حدث خطأ أثناء الاتصال بالخادم، يرجى المحاولة لاحقاً.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تأكيد وإرسال طلب حذف الحساب';
+      }
+    }
+
+    // جلب بريد الدعم الفني وروابط فيسبوك وإنستغرام تلقائياً من إعدادات النظام
+    (async function loadSupportContacts() {
+      try {
+        const res = await fetch('/api/market/filters');
+        const data = await res.json();
+        const country = data?.countries?.[0];
+        if (!country) return;
+
+        if (country.support_email) {
+          const el = document.getElementById('support-email-link');
+          el.textContent = country.support_email;
+          el.href = `mailto:${country.support_email}?subject=${encodeURIComponent('طلب حذف حساب ولائي')}`;
+        }
+        if (country.facebook_url) {
+          const fb = document.getElementById('social-fb-link');
+          fb.href = country.facebook_url;
+          fb.classList.remove('hidden');
+        }
+        if (country.instagram_url) {
+          const ig = document.getElementById('social-ig-link');
+          ig.href = country.instagram_url;
+          ig.classList.remove('hidden');
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
