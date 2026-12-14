@@ -24,17 +24,23 @@
       <p class="text-xs text-slate-400">
         هذه الصفحة مخصّصة لمستخدمي وتجّار تطبيق ولائي لتقديم طلب حذف الحساب وجميع البيانات المرتبطة به، وفقاً لسياسة الخصوصية ومتطلبات Google Play.
       </p>
+      <div>
+        <a href="priv.html" class="inline-block text-xs font-extrabold text-emerald-400 hover:underline">
+          الاطلاع على سياسة الخصوصية وبنود الخدمة الكاملة ←
+        </a>
+      </div>
     </div>
 
     <!-- معلومات واضحة عما يُحذف وما يُحفظ -->
     <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
       <h2 class="text-base font-black text-emerald-400">أولاً: ماذا يحدث عند تقديم طلب حذف الحساب؟</h2>
       <ul class="text-xs text-slate-300 space-y-2 leading-relaxed list-disc pr-5">
-        <li><strong>إيقاف فوري للحساب:</strong> يتم إيقاف حسابك وإلغاء أي طلبات معلّقة فوراً، وفي حال كنت تاجراً يُخفى متجرك وتُعطّل حسابات الكاشير التابعة له فوراً.</li>
+        <li><strong>إيقاف فوري للحساب:</strong> يتم إيقاف حسابك وإلغاء أي طلبات معلّقة غير مقفولة فوراً، وفي حال كنت تاجراً يُخفى متجرك وتُعطّل حسابات الكاشير التابعة له فوراً.</li>
+        <li><strong>ملاحظة للعملاء (طلبات التوصيل الجارية):</strong> في حال وجود <strong>طلب توصيل مقفول وقيد التنفيذ حالياً</strong>، لا يمكن حذف الحساب حتى يتم استلام الطلب وإغلاقه.</li>
+        <li><strong>ملاحظة للتجار (الذمة المالية):</strong> يشترط تسوية أي ذمة مالية مستحقة على المتجر بالكامل قبل إتمام طلب حذف حساب التاجر.</li>
         <li><strong>مهلة أمان 3 أيام:</strong> نمنحك مهلة <strong>3 أيام</strong> يمكنك خلالها إلغاء طلب الحذف ببساطة عبر إعادة تسجيل الدخول في التطبيق.</li>
-        <li><strong>المسح النهائي للبيانات الشخصية:</strong> بعد انتهاء المهلة، يتم مسح بياناتك الشخصية نهائياً (الاسم، البريد الإلكتروني، رقم الهاتف، اسم المستخدم، رمز الدخول، وتوكنات الإشعارات).</li>
-        <li><strong>البيانات المحاسبية:</strong> تُحفظ سجلات الفواتير والعمليات المالية السابقة بشكل مجهّل الهوية فقط لأغراض التدقيق المحاسبي والامتثال القانوني.</li>
-        <li><strong>ملاحظة للتجار:</strong> يشترط تسوية أي ذمة مالية مستحقة على المتجر قبل إتمام طلب حذف حساب التاجر.</li>
+        <li><strong>المسح النهائي للبيانات الشخصية:</strong> بعد انتهاء المهلة، يتم مسح بياناتك الشخصية نهائياً (الاسم، البريد الإلكتروني، رقم الهاتف، اسم المستخدم، إحداثيات موقع المنزل، كلمة المرور، وتوكنات الإشعارات).</li>
+        <li><strong>البيانات المحاسبية والنقاط:</strong> تُحفظ سجلات الفواتير والعمليات المالية السابقة بشكل مجهّل الهوية فقط لأغراض التدقيق المحاسبي والامتثال القانوني، وتُعاد أي نقاط متبقية لخزنة النظام المغلق.</li>
       </ul>
     </section>
 
@@ -42,7 +48,7 @@
     <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-2">
       <h2 class="text-base font-black text-white">ثانياً: الحذف المباشر من داخل تطبيق ولائي</h2>
       <p class="text-xs text-slate-300 leading-relaxed">
-        إذا كان التطبيق ما زال مثبّتاً على هاتفك: افتح التطبيق ← اضغط على أيقونة <strong>«حسابي / إعدادات الحساب»</strong> في الأعلى ← اضغط زر <strong>«حذف الحساب»</strong> وأكّد الطلب.
+        إذا كان التطبيق ما زال مثبّتاً على هاتفك: افتح التطبيق ← اضغط على أيقونة <strong>«الإعدادات»</strong> في الأعلى ← افتح <strong>«بيانات حسابي»</strong> (أو «بيانات حساب التاجر») ← اضغط زر <strong>«حذف الحساب نهائياً»</strong> وأكّد هويتك بالبصمة أو الرقم السري.
       </p>
     </section>
 
@@ -81,7 +87,7 @@
 
         <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer pt-1">
           <input id="del-confirm-check" type="checkbox" required class="mt-0.5 w-4 h-4 accent-rose-600 rounded" />
-          <span>أقرّ بأنني أرغب في إيقاف وحذف حسابي في تطبيق ولائي نهائياً خلال 3 أيام، وأعلم بأنني سأفقد رصيد النقاط وعدّادات الولاء الحالية.</span>
+          <span>أقرّ بأنني أرغب في إيقاف وحذف حسابي في تطبيق ولائي نهائياً خلال 3 أيام، وأعلم بأنني سأفقد رصيد النقاط وعدّادات الولاء الحالية، وأنه لا يوجد لديّ طلب توصيل قيد التنفيذ أو ذمة مالية غير مسددة.</span>
         </label>
 
         <button id="del-submit-btn" type="submit"
@@ -117,6 +123,12 @@
   </div>
 
   <script>
+    // يكتشف تلقائياً إن كانت الصفحة تعمل على نفس خادم Render أو مستضافة على GitHub Pages / نطاق خارجي
+    const API_BASE =
+      window.location.hostname.includes('onrender.com')
+        ? '/api'
+        : 'https://walai-server.onrender.com/api';
+
     function showStatus(msg, isError = false) {
       const box = document.getElementById('status-box');
       box.className = isError
@@ -141,7 +153,7 @@
       btn.textContent = 'جاري التحقق وتنفيذ الطلب...';
 
       try {
-        const loginRes = await fetch('/api/auth/login', {
+        const loginRes = await fetch(`${API_BASE}/auth/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ identifier, password })
@@ -151,7 +163,7 @@
           throw new Error(loginData.error || 'بيانات تسجيل الدخول غير صحيحة.');
         }
 
-        const delRes = await fetch('/api/auth/account', {
+        const delRes = await fetch(`${API_BASE}/auth/account`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -181,7 +193,7 @@
     // جلب بريد الدعم الفني وروابط فيسبوك وإنستغرام تلقائياً من إعدادات النظام
     (async function loadSupportContacts() {
       try {
-        const res = await fetch('/api/market/filters');
+        const res = await fetch(`${API_BASE}/market/filters`);
         const data = await res.json();
         const country = data?.countries?.[0];
         if (!country) return;
